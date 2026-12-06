@@ -16,17 +16,34 @@ It was built while designing an art-heavy mobile game (new mechanics and visual 
 | [templates/](templates/) | Prompt templates: idea brief, judge prompt, card equalizer |
 | [examples/](examples/) | A small worked example you can run |
 
+Not included: a demo engine. Every project needs its own (see [From idea to demo](#from-idea-to-demo)).
+
 ## The core ideas, in one minute
 
 1. **Briefs hold rules and goals, never example ideas.** Agents copy examples. A brief that quoted past winners made most of 36 ideas look alike. Have another model read each brief for steering before sending it.
 2. **Different frames per idea agent** ("what should the user feel?", "what are the physics of this world?") and a diversity check afterwards.
-3. **Pass/fail gates are separate from scores.** A gate only removes a clear violation; quality is scored.
-4. **Equalize cards before judging.** A model that made none of them rewrites all cards to the same length and format, so judges can't spot the source or reward the longest card.
-5. **Cross-family blind panel.** No judge scores its own work or (except a fresh judge) its own family's work. Proof-of-reading questions catch judges that didn't read.
-6. **Normalize, then rank.** Show raw rankings too; small rounds make normalization weak.
-7. **Improve, then re-enter.** A fixed candidate must beat its old version blind. A hybrid (A's mechanic + B's form) must beat its parents.
-8. **The owner decides.** Judges remove the weak; they don't imitate the owner. Taste principles go to everyone; the owner's past reactions go only to builders, with context, never to judges.
-9. **The system improves too.** After each round: which judge deviated, which criterion didn't separate, where the owner disagreed with the judges.
+3. **Judge demos, not descriptions.** The best ideas are built into small demos in your project's own style, and judges and owner look at those.
+4. **Pass/fail gates are separate from scores.** A gate only removes a clear violation; quality is scored.
+5. **Equalize cards before judging.** A model that made none of them rewrites all cards to the same length and format, so judges can't spot the source or reward the longest card.
+6. **Cross-family blind panel.** No judge scores its own work or (except a fresh judge) its own family's work. Proof-of-reading questions catch judges that didn't read.
+7. **Normalize, then rank.** Show raw rankings too; small rounds make normalization weak.
+8. **Improve, then re-enter.** A fixed candidate must beat its old version blind. A hybrid (A's mechanic + B's form) must beat its parents.
+9. **The owner decides.** Judges remove the weak; they don't imitate the owner. Taste principles go to everyone; the owner's past reactions go only to builders, with context, never to judges.
+10. **The system improves too.** After each round: which judge deviated, which criterion didn't separate, where the owner disagreed with the judges.
+
+## From idea to demo
+
+You don't pick ideas from a list of text. The best ideas are built into **small demos of your own project**, and both the judges and you look at those.
+
+1. **Ideas written for your project.** Every brief starts from your project: its one-sentence goal, what already exists, your taste principles, and the rules it must never break. Idea agents propose things that fit *this* project, not generic ones.
+2. **Cards with a rough sketch.** Each idea arrives as a short card plus a rough sketch in a simple data format (e.g. where things sit on screen and in what order they happen), so a script can draw it automatically.
+3. **Pre-screen.** Judges score the cards and sketches blind. Only the top few go on (at most 6 in our first rounds), plus any reject you pick on purpose.
+4. **Demos in your project's own style.** Builders turn the chosen ideas into short demos using a shared build tool that draws in your project's look: same materials, same camera, same sounds. Image and sound come from one timeline, so they never drift apart.
+5. **Automatic checks.** Scripts check each demo against your measurable limits (flashes, loudness, camera speed, clutter) before anyone judges it.
+6. **Blind judging of the demos.** Judges that can watch video get the video. The others get a strip of six key frames (before, action, mid, full, after, end).
+7. **You watch only the short list.** No reading 36 cards: you see a handful of finished-looking demos side by side, with the judges' notes.
+
+**What you need to bring:** this repo doesn't include a demo engine, because it depends on your project. In ours it was a small Python renderer that turned each idea's data into a short video with sound, in the game's own style. For your project it could be a web page, a small prototype, a code branch or a design file. What matters is that every candidate is built with the same tool, in the same style, so the judges compare ideas, not production quality.
 
 ## How an idea gets better
 
@@ -34,8 +51,10 @@ A round is not one vote. Judges don't only score; for every candidate they also 
 
 ```mermaid
 flowchart TD
-    A["Idea agents from different model families"] --> B["Cards rewritten to the same length and format"]
-    B --> C["Blind, cross-family judging:<br/>scores + strongest part + weakest part"]
+    A["Idea agents from different model families,<br/>writing for your project"] --> B["Cards rewritten to the same length and format"]
+    B --> Q["Blind pre-screen of cards and sketches"]
+    Q --> M["Top ideas built into small demos<br/>in your project's own style"]
+    M --> C["Blind, cross-family judging of the demos:<br/>scores + strongest part + weakest part"]
     C --> D{"What do the notes say?"}
     D -->|"strong idea, weak build"| E["Fix only the weak part"]
     D -->|"good parts in different candidates"| F["Hybrid: A's mechanic + B's form"]
