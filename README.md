@@ -77,6 +77,21 @@ Ranking: a candidate is **above the threshold** when its mean normalized score i
 
 Judge answers: `answer.json` or `answer.md` in the judge's folder, containing a JSON array of `{"id": ..., <criteria>..., "gate": "pass"|"fail", "strongest": ..., "weakest": ...}`. Free text around the array is fine.
 
+## The models we used
+
+The method works with any models. This is the split we used (December 2026). Swap in your own; what matters is that judges come from more than one model family.
+
+| Model | Job | Effort |
+|---|---|---|
+| Claude Opus 5.5 (lead session) | Writes the briefs, runs the round, integrates, checks the final result itself | — |
+| Claude Fable | The hardest design work: idea cards that need deep reasoning | high |
+| Claude Opus | Most ideas, building the drafts, the fresh judge that scores every candidate | high |
+| GPT-6.2 Astra | Ideas, code review, risk flags, checking briefs for steering, judging | medium–high |
+| Gemini 4 Neon | Ideas, visual critique (it watches the draft videos at about one frame per second, with sound), judging | high |
+| Claude Sonnet | Rewriting all cards to the same length and format, translation | low–medium |
+
+**The judging panel:** a fresh Claude judge scores every candidate. Astra never scores GPT-made candidates and Neon never scores Gemini-made ones. No agent ever scores something it made itself, and the lead never scores its own ideas.
+
 ## What we measured (small samples, read as hints)
 
 - On 44 videos, three judges from three model families agreed with each other at about 0.72–0.81 on execution and 0.64–0.68 on the idea. That is agreement between judges, not with the owner.

@@ -35,6 +35,21 @@ English: [README.md](README.md)
 
 Python 3.8+, yalnız standart kütüphane. Komutlar için [README.md](README.md#try-it) içindeki "Try it" bölümüne bak.
 
+## Kullandığımız modeller
+
+Yöntem her modelle çalışır. Bizim kullandığımız dağılım şuydu (Aralık 2026). Kendi modellerini koyabilirsin; önemli olan, hakemlerin birden fazla model ailesinden gelmesi.
+
+| Model | Görevi | Efor |
+|---|---|---|
+| Claude Opus 5.5 (yönetici oturum) | Görev metinlerini yazar, turu yürütür, parçaları bütünleştirir, son sonucu kendisi denetler | — |
+| Claude Fable | En zor tasarım işi: derin düşünme isteyen fikir kartları | high |
+| Claude Opus | Fikirlerin çoğu, taslakların yapımı, bütün adaylara bakan temiz hakem | high |
+| GPT-6.2 Astra | Fikirler, kod incelemesi, risk işaretleri, görev metinlerinin yönlendirme denetimi, hakemlik | medium–high |
+| Gemini 4 Neon | Fikirler, görsel eleştiri (taslak videoları saniyede yaklaşık bir kare olarak, sesiyle izliyor), hakemlik | high |
+| Claude Sonnet | Bütün kartları aynı uzunluğa ve biçime getirmek, çeviri | low–medium |
+
+**Hakem paneli:** Temiz bir Claude hakemi bütün adayları puanlar. Astra GPT'nin, Neon Gemini'nin ürettiği adayları puanlamaz. Hiçbir ajan kendi yaptığını puanlamaz, yönetici de kendi fikirlerini puanlamaz.
+
 ## Lisans
 
 MIT. Bkz. [LICENSE](LICENSE). Kullan, değiştir, öğrendiklerini paylaş.
