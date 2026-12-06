@@ -4,8 +4,6 @@ A method for finding, building and choosing new creative ideas with several AI m
 
 It was built for a small art-heavy mobile game, where the job was to invent new mechanics and visual figures. Nothing in it depends on games: it works for any project where you want many independent ideas, a fair way to compare them, and a loop that makes the good ones better (visual design, product features, writing, UI, sound).
 
-Türkçesi: [YONTEM.md](YONTEM.md).
-
 ---
 
 ## 0. Roles

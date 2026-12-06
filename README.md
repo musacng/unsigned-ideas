@@ -6,14 +6,11 @@ Ask one model for ideas and you get one model's taste. Ask it to judge its own i
 
 It was built while designing an art-heavy mobile game (new mechanics and visual figures), but nothing in it is game-specific.
 
-Türkçe: [README.tr.md](README.tr.md)
-
 ## What's inside
 
 | File | What it is |
 |---|---|
 | [METHOD.md](METHOD.md) | The full method: roles, rounds, brief rules, judging, the improvement loop, hybrids, retrospectives |
-| [YONTEM.md](YONTEM.md) | The same, in Turkish |
 | [scripts/blind.py](scripts/blind.py) | Shuffles candidates, gives them anonymous IDs, assigns judges by the cross-family rule, writes one folder per judge and a separate answer key |
 | [scripts/combine.py](scripts/combine.py) | Reads the judges' answers, normalizes each judge's scores (z-scores), ranks, sets the median threshold, reports gate fails and judge agreement |
 | [templates/](templates/) | Prompt templates: idea brief, judge prompt, card equalizer |
@@ -30,6 +27,55 @@ Türkçe: [README.tr.md](README.tr.md)
 7. **Improve, then re-enter.** A fixed candidate must beat its old version blind. A hybrid (A's mechanic + B's form) must beat its parents.
 8. **The owner decides.** Judges remove the weak; they don't imitate the owner. Taste principles go to everyone; the owner's past reactions go only to builders, with context, never to judges.
 9. **The system improves too.** After each round: which judge deviated, which criterion didn't separate, where the owner disagreed with the judges.
+
+## How an idea gets better
+
+A round is not one vote. Judges don't only score; for every candidate they also write its **strongest part** and its **weakest part**. That turns a ranking into a repair plan.
+
+```mermaid
+flowchart TD
+    A["Idea agents from different model families"] --> B["Cards rewritten to the same length and format"]
+    B --> C["Blind, cross-family judging:<br/>scores + strongest part + weakest part"]
+    C --> D{"What do the notes say?"}
+    D -->|"strong idea, weak build"| E["Fix only the weak part"]
+    D -->|"good parts in different candidates"| F["Hybrid: A's mechanic + B's form"]
+    D -->|"both weak"| X["Cut and record the lesson"]
+    D -->|"leaders"| P["One polish pass"]
+    E --> G{"Beats its own old version?<br/>blind side-by-side"}
+    F --> H{"Beats both parents?<br/>blind side-by-side"}
+    G -->|"yes"| R["Back in the race"]
+    G -->|"no"| K["Old version stays"]
+    H -->|"yes"| R
+    H -->|"no"| Y["Hybrid dropped"]
+    P --> R
+    R --> S["Final blind scoring of everything still in the race"]
+    K --> S
+    S --> O["The owner chooses"]
+```
+
+- **Diagnose before fixing.** The judges' notes become a list of at most three concrete flaws. The lead checks each one on the actual frames before anyone fixes anything.
+- **Fix the part, keep the idea.** The builder continues with its context and says in a sentence how it will fix the flaw. A fix that changes the idea needs approval.
+- **Beat your old self.** The new version must win a blind side-by-side against the old one. If the judges split, the old one stays.
+- **Mix strong parts.** Every candidate is made of swappable parts (mechanic, form, animation, layout). A's mechanic with B's form becomes a new candidate, with its lineage written down, and must beat both parents blind. It is judged by a fresh judge and by the families that made neither parent.
+- **Limits.** At most two improvements per candidate. The page shows each version's history ("v1 → v2, won with both judges") and each hybrid's lineage.
+- **"Good, but something's missing."** Anything the owner says this about enters the loop, whatever its score.
+
+The full rules are in [METHOD.md, section 11](METHOD.md#11-improvement-loop).
+
+## The models we used
+
+The method works with any models. This is the split we used (December 2026). Swap in your own; what matters is that judges come from more than one model family.
+
+| Model | Job | Effort |
+|---|---|---|
+| Claude Opus 5.5 (lead session) | Writes the briefs, runs the round, integrates, checks the final result itself | — |
+| Claude Fable | The hardest design work: idea cards that need deep reasoning | high |
+| Claude Opus | Most ideas, building the drafts, the fresh judge that scores every candidate | high |
+| GPT-6.2 Astra | Ideas, code review, risk flags, checking briefs for steering, judging | medium–high |
+| Gemini 4 Neon | Ideas, visual critique (it watches the draft videos at about one frame per second, with sound), judging | high |
+| Claude Sonnet | Rewriting all cards to the same length and format, translation | low–medium |
+
+**The judging panel:** a fresh Claude judge scores every candidate. Astra never scores GPT-made candidates and Neon never scores Gemini-made ones. No agent ever scores something it made itself, and the lead never scores its own ideas.
 
 ## Try it
 
@@ -76,21 +122,6 @@ Use a new `--out` folder for every round: `blind.py` refuses a folder that is no
 Ranking: a candidate is **above the threshold** when its mean normalized score is strictly above the median and no judge failed it on a gate. A gate fail needs a fix first, whatever the score.
 
 Judge answers: `answer.json` or `answer.md` in the judge's folder, containing a JSON array of `{"id": ..., <criteria>..., "gate": "pass"|"fail", "strongest": ..., "weakest": ...}`. Free text around the array is fine.
-
-## The models we used
-
-The method works with any models. This is the split we used (December 2026). Swap in your own; what matters is that judges come from more than one model family.
-
-| Model | Job | Effort |
-|---|---|---|
-| Claude Opus 5.5 (lead session) | Writes the briefs, runs the round, integrates, checks the final result itself | — |
-| Claude Fable | The hardest design work: idea cards that need deep reasoning | high |
-| Claude Opus | Most ideas, building the drafts, the fresh judge that scores every candidate | high |
-| GPT-6.2 Astra | Ideas, code review, risk flags, checking briefs for steering, judging | medium–high |
-| Gemini 4 Neon | Ideas, visual critique (it watches the draft videos at about one frame per second, with sound), judging | high |
-| Claude Sonnet | Rewriting all cards to the same length and format, translation | low–medium |
-
-**The judging panel:** a fresh Claude judge scores every candidate. Astra never scores GPT-made candidates and Neon never scores Gemini-made ones. No agent ever scores something it made itself, and the lead never scores its own ideas.
 
 ## What we measured (small samples, read as hints)
 
