@@ -1,4 +1,4 @@
-# blind-rounds
+# unsigned-ideas
 
 **A method for generating, judging and improving creative ideas with several AI models, fairly.**
 

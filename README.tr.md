@@ -1,4 +1,4 @@
-# blind-rounds (tur sistemi)
+# unsigned-ideas (tur sistemi)
 
 **Birkaç yapay zekâ modeliyle yaratıcı fikirleri üretmenin, adil biçimde puanlamanın ve iyileştirmenin bir yöntemi.**
 
