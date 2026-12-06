@@ -1,0 +1,88 @@
+# blind-rounds
+
+**A method for generating, judging and improving creative ideas with several AI models, fairly.**
+
+Ask one model for ideas and you get one model's taste. Ask it to judge its own ideas and it likes them. This repo is a tested way around that: ideas come from independent agents in different model families, judges score them **blind**, judges **never score their own family's work**, and scores are **normalized** so a harsh judge and a generous judge count the same. A human owner makes every final choice.
+
+It was built while designing an art-heavy mobile game (new mechanics and visual figures), but nothing in it is game-specific.
+
+Türkçe: [README.tr.md](README.tr.md)
+
+## What's inside
+
+| File | What it is |
+|---|---|
+| [METHOD.md](METHOD.md) | The full method: roles, rounds, brief rules, judging, the improvement loop, hybrids, retrospectives |
+| [YONTEM.md](YONTEM.md) | The same, in Turkish |
+| [scripts/blind.py](scripts/blind.py) | Shuffles candidates, gives them anonymous IDs, assigns judges by the cross-family rule, writes one folder per judge and a separate answer key |
+| [scripts/combine.py](scripts/combine.py) | Reads the judges' answers, normalizes each judge's scores (z-scores), ranks, sets the median threshold, reports gate fails and judge agreement |
+| [templates/](templates/) | Prompt templates: idea brief, judge prompt, card equalizer |
+| [examples/](examples/) | A small worked example you can run |
+
+## The core ideas, in one minute
+
+1. **Briefs hold rules and goals, never example ideas.** Agents copy examples. A brief that quoted past winners made most of 36 ideas look alike. Have another model read each brief for steering before sending it.
+2. **Different frames per idea agent** ("what should the user feel?", "what are the physics of this world?") and a diversity check afterwards.
+3. **Pass/fail gates are separate from scores.** A gate only removes a clear violation; quality is scored.
+4. **Equalize cards before judging.** A model that made none of them rewrites all cards to the same length and format, so judges can't spot the source or reward the longest card.
+5. **Cross-family blind panel.** No judge scores its own work or (except a fresh judge) its own family's work. Proof-of-reading questions catch judges that didn't read.
+6. **Normalize, then rank.** Show raw rankings too; small rounds make normalization weak.
+7. **Improve, then re-enter.** A fixed candidate must beat its old version blind. A hybrid (A's mechanic + B's form) must beat its parents.
+8. **The owner decides.** Judges remove the weak; they don't imitate the owner. Taste principles go to everyone; the owner's past reactions go only to builders, with context, never to judges.
+9. **The system improves too.** After each round: which judge deviated, which criterion didn't separate, where the owner disagreed with the judges.
+
+## Try it
+
+Python 3.8+, standard library only.
+
+```bash
+# 1. Prepare a blind round
+python3 scripts/blind.py examples/candidates.json examples/judges.json --out demo --template templates/judge-prompt.md
+
+# 2. Give each judge only its own folder (demo/judges/<name>/). Never the admin folder.
+#    For the demo, copy in the example answers:
+cp examples/answers/fresh-claude.md   demo/judges/fresh-claude/answer.md
+cp examples/answers/gpt-judge.md      demo/judges/gpt-judge/answer.md
+cp examples/answers/gemini-judge.md   demo/judges/gemini-judge/answer.md
+
+# 3. Combine (criterion "fit" counts double)
+python3 scripts/combine.py demo --criteria fit,clarity,original --weights fit=2
+```
+
+Output (`demo/admin/result.md`):
+
+```
+| # | ID  | Source | Family | Normalized | Raw (judge: total, rank)                                         | Gate fails   | Above threshold |
+| 1 | C01 | B1     | gpt    | +0.87      | fresh-claude: 29 (#3); gemini-judge: 33 (#1)                     |              | yes   |
+| 2 | C02 | A2     | claude | +0.85      | fresh-claude: 33 (#1); gpt-judge: 27 (#2); gemini-judge: 30 (#2) |              | yes   |
+...
+| 6 | C04 | L1     | claude | -1.58      | fresh-claude: 18 (#6); gpt-judge: 16 (#4); gemini-judge: 12 (#5) | gemini-judge |       |
+```
+
+Run the tests:
+
+```bash
+python3 -m unittest discover tests
+```
+
+### Input formats
+
+`candidates.json`: each candidate has a unique `source`, a model `family`, the `author` (the agent that made it; required) and either `fields` (shown to judges as a list) or `text`.
+
+`judges.json`: each judge has a unique `name` (letters, digits, `.`, `_`, `-`; it becomes a folder name) and a `family`. Set `"may_judge_own_family": true` for a fresh judge from the same family as some candidates (e.g. a clean session that made none of them). A judge never sees a candidate whose `author` is its own name.
+
+Use a new `--out` folder for every round: `blind.py` refuses a folder that is not empty, so old answers can never be matched to new IDs.
+
+Ranking: a candidate is **above the threshold** when its mean normalized score is strictly above the median and no judge failed it on a gate. A gate fail needs a fix first, whatever the score.
+
+Judge answers: `answer.json` or `answer.md` in the judge's folder, containing a JSON array of `{"id": ..., <criteria>..., "gate": "pass"|"fail", "strongest": ..., "weakest": ...}`. Free text around the array is fine.
+
+## What we measured (small samples, read as hints)
+
+- On 44 videos, three judges from three model families agreed with each other at about 0.72–0.81 on execution and 0.64–0.68 on the idea. That is agreement between judges, not with the owner.
+- One check suggested a judge rated its own family about 0.2 standard deviations higher (3 candidates only, not conclusive).
+- A model that watches video at about one frame per second got order, direction and growth right, but missed sub-second events. Fine motion stays with the human.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Use it, change it, share what you learn.

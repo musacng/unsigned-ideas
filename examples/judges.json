@@ -1,0 +1,8 @@
+{
+ "about": "A fresh Claude judge may score every candidate (it made none of them). The GPT and Gemini judges never score their own family's candidates.",
+ "judges": [
+  {"name": "fresh-claude", "family": "claude", "may_judge_own_family": true},
+  {"name": "gpt-judge", "family": "gpt"},
+  {"name": "gemini-judge", "family": "gemini"}
+ ]
+}

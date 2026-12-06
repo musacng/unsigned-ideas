@@ -1,0 +1,65 @@
+{
+ "about": "Toy example: ideas for the loading animation of a weather app. Three idea agents from three model families, plus one idea from the lead session.",
+ "candidates": [
+  {
+   "source": "A1",
+   "family": "claude",
+   "author": "idea-agent-a",
+   "fields": {
+    "title": "Rising droplet",
+    "what the user sees": "A single drop of light rises and splits into the day's forecast icons.",
+    "why": "Ties waiting to the thing being loaded."
+   }
+  },
+  {
+   "source": "A2",
+   "family": "claude",
+   "author": "idea-agent-a",
+   "fields": {
+    "title": "Horizon line",
+    "what the user sees": "A thin horizon line fills from left to right as the sky above it changes from night to day.",
+    "why": "Progress and time of day in one gesture."
+   }
+  },
+  {
+   "source": "B1",
+   "family": "gpt",
+   "author": "idea-agent-b",
+   "fields": {
+    "title": "Wind chime",
+    "what the user sees": "Three thin lines sway as if in wind; their speed follows the forecast wind.",
+    "why": "Shows real data while waiting."
+   }
+  },
+  {
+   "source": "B2",
+   "family": "gpt",
+   "author": "idea-agent-b",
+   "fields": {
+    "title": "Cloud knit",
+    "what the user sees": "Dots drift together and knit into one cloud, then clear.",
+    "why": "Calm and short."
+   }
+  },
+  {
+   "source": "C1",
+   "family": "gemini",
+   "author": "idea-agent-c",
+   "fields": {
+    "title": "Sun dial",
+    "what the user sees": "A shadow sweeps around a point like a sundial and stops at the current hour.",
+    "why": "Grounds the app in real time."
+   }
+  },
+  {
+   "source": "L1",
+   "family": "claude",
+   "author": "lead",
+   "fields": {
+    "title": "Breath",
+    "what the user sees": "The background slowly brightens and dims like a breath until data arrives.",
+    "why": "Almost invisible; never feels like waiting."
+   }
+  }
+ ]
+}
